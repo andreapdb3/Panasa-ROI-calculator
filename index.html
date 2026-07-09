@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cosito × PANASA · Calculadora de captura</title>
+<style>
+  :root{
+    --bg:#F4F1F8; --ink:#1A1526; --grey:#6B6577; --white:#FFFFFF;
+    --purple:#5B2E91; --teal:#12A594; --blue:#2F6FB0; --amber:#D98A00;
+    --line:#E4DEEE;
+    --shadow:0 6px 22px rgba(26,21,38,.09);
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0; background:var(--bg); color:var(--ink);
+    font-family:Arial,Helvetica,sans-serif; line-height:1.5; -webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1100px; margin:0 auto; padding:32px 26px 70px;}
+  .eyebrow{color:var(--purple); font-weight:700; font-size:12.5px; letter-spacing:.09em; text-transform:uppercase; margin-bottom:8px;}
+  h1{font-size:32px; line-height:1.1; margin:0 0 10px;}
+  h2{font-size:22px; margin:0 0 6px;}
+  .lead{color:var(--grey); font-size:15px; max-width:860px; margin:0 0 4px;}
+  section{margin-top:34px;}
+  .sec-head{margin-bottom:16px;}
+  .card{background:var(--white); border-radius:var(--radius); box-shadow:var(--shadow); padding:20px 22px;}
+  .grid{display:grid; gap:18px;}
+  .g2{grid-template-columns:repeat(2,1fr);}
+  @media(max-width:820px){.top{grid-template-columns:1fr;} .g2{grid-template-columns:1fr;} h1{font-size:27px;} .eqtable{grid-template-columns:1fr!important;}}
+
+  .p{--c:var(--purple);} .t{--c:var(--teal);} .b{--c:var(--blue);} .a{--c:var(--amber);}
+
+  /* top layout: controls | 4 summary cards */
+  .top{display:grid; grid-template-columns:0.82fr 1.18fr; gap:18px; align-items:start;}
+  .ctrl{margin-bottom:20px;}
+  .ctrl:last-child{margin-bottom:0;}
+  .ctrl label{display:flex; justify-content:space-between; align-items:baseline; font-weight:700; font-size:13px; margin-bottom:8px;}
+  .ctrl .val{color:var(--purple); font-size:15px;}
+  .ctrl .hint{color:var(--grey); font-weight:400; font-size:11px; margin-top:5px;}
+  input[type=range]{width:100%; height:6px; -webkit-appearance:none; appearance:none;
+    background:var(--line); border-radius:6px; outline:none;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:20px; height:20px;
+    border-radius:50%; background:var(--purple); cursor:pointer; box-shadow:0 2px 6px rgba(91,46,145,.4);}
+  input[type=range]::-moz-range-thumb{width:20px; height:20px; border:none; border-radius:50%; background:var(--purple); cursor:pointer;}
+
+  .presets{display:flex; flex-wrap:wrap; gap:7px; margin-bottom:18px;}
+  .presets button{font-family:inherit; font-size:12px; font-weight:700; cursor:pointer;
+    border:1px solid var(--line); background:var(--white); color:var(--ink);
+    padding:7px 11px; border-radius:20px; transition:.15s;}
+  .presets button:hover{border-color:var(--purple); color:var(--purple);}
+  .presets button.active{background:var(--purple); color:#fff; border-color:var(--purple);}
+
+  .sumhead{font-size:12px; color:var(--grey); font-weight:700; text-transform:uppercase; letter-spacing:.06em; margin-bottom:12px;}
+  .dims{display:grid; grid-template-columns:repeat(2,1fr); gap:12px;}
+  .dim{background:var(--bg); border-left:4px solid var(--c); border-radius:11px; padding:14px 15px;}
+  .dim .dt{font-size:12px; font-weight:700; color:var(--c); margin-bottom:6px; line-height:1.2;}
+  .dim .dv{font-size:29px; font-weight:700; color:var(--c); line-height:1;}
+  .dim .du{font-size:11px; color:var(--grey); margin-top:4px;}
+
+  /* full dimension cards */
+  .cat h3{font-size:16px; margin:0 0 2px; color:var(--c);}
+  .cat .big{font-size:34px; font-weight:700; color:var(--c); line-height:1.05; margin:8px 0 2px;}
+  .cat .biglab{font-size:12.5px; color:var(--grey); margin-bottom:12px;}
+  .cat .formula{background:var(--bg); border-radius:10px; padding:11px 13px; font-size:12px; color:var(--ink); margin-bottom:6px;}
+  .cat .formula b{color:var(--c);}
+  .cat .note{font-size:11.5px; color:var(--grey); margin:8px 0 2px;}
+  .cat .chips{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 2px;}
+  .cat .chip{background:var(--bg); border-radius:9px; padding:7px 11px; font-size:11.5px; color:var(--grey);}
+  .cat .chip b{font-size:14px; display:block; color:var(--ink);}
+  .cat .metric{padding:9px 0; border-top:1px solid var(--line);}
+  .cat .mname{font-weight:700; font-size:13px;}
+  .cat .mdesc{color:var(--grey); font-size:11.5px; margin-top:2px;}
+
+  /* client data */
+  .optbtns{display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 18px;}
+  .optbtns button{font-family:inherit; font-size:12.5px; font-weight:700; cursor:pointer;
+    border:1px solid var(--line); background:var(--white); color:var(--ink);
+    padding:8px 13px; border-radius:20px; transition:.15s;}
+  .optbtns button:hover{border-color:var(--teal); color:var(--teal);}
+  .optbtns button.active{background:var(--teal); color:#fff; border-color:var(--teal);}
+  .eqtable{display:grid; grid-template-columns:1fr 1fr; gap:8px 18px; margin:6px 0 4px;}
+  .eqrow{display:flex; gap:8px; align-items:center;}
+  .eqrow .n{color:var(--grey); font-size:11px; width:16px; text-align:right;}
+  .eqrow input.name{flex:1; min-width:0;}
+  .eqrow input.cost{width:96px;}
+  input.name, input.cost, input.num{font-family:inherit; font-size:12.5px; color:var(--ink);
+    border:1px solid var(--line); border-radius:8px; padding:7px 9px; background:var(--white); outline:none;}
+  input.name:focus, input.cost:focus, input.num:focus{border-color:var(--teal);}
+  .fieldrow{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:14px;}
+  .fieldrow label{font-weight:700; font-size:13px;}
+  .fieldrow .unit{color:var(--grey); font-size:12px;}
+  .usedbox{background:rgba(18,165,148,.08); border-radius:10px; padding:12px 16px; margin-top:16px; font-size:12.5px;}
+  .usedbox b{color:var(--teal);}
+
+  .foot{color:var(--grey); font-size:11.5px; margin-top:14px; line-height:1.55;}
+  .foot b{color:var(--ink);}
+  .divider{height:1px; background:var(--line); margin:0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="eyebrow">Cosito × PANASA · Planta Guayaquil</div>
+  <h1>Calculadora de captura y retorno</h1>
+  <p class="lead">Ajusta los <b>puntos de captura</b> y los <b>minutos por día</b>. Arriba ves el resumen de las cuatro dimensiones; abajo, la explicación completa de cada una. Todo cambia en vivo.</p>
+
+  <!-- CALCULATOR + SUMMARY (one screen) -->
+  <section style="margin-top:22px">
+    <div class="top">
+      <!-- controls -->
+      <div class="card">
+        <div class="presets" id="presets">
+          <button data-p="1" data-r="15" data-mpr="32" class="active">Piloto (real)</button>
+          <button data-p="4" data-r="40" data-mpr="90">Escalamiento</button>
+          <button data-p="4" data-r="57" data-mpr="180">Objetivo pleno</button>
+        </div>
+        <div class="ctrl">
+          <label>Puntos de captura (micrófonos) <span class="val" id="vP">1</span></label>
+          <input type="range" id="p" min="1" max="8" step="1" value="1">
+          <div class="hint">Cada micrófono es un punto de captura en planta.</div>
+        </div>
+        <div class="ctrl">
+          <label>Rutas completadas (de 57/mes) <span class="val" id="vR">15</span></label>
+          <input type="range" id="r" min="0" max="57" step="1" value="15">
+          <div class="hint">Rutas capturadas vs. las 57 programadas de PANASA.</div>
+        </div>
+        <div class="ctrl">
+          <label>Minutos capturados por ruta <span class="val" id="vMpr">32 min</span></label>
+          <input type="range" id="mpr" min="10" max="180" step="2" value="32">
+          <div class="hint">Cada ruta dura ~3 h (180 min). Piloto: ~32 min capturados/ruta; con el micrófono todo el recorrido, hasta 180.</div>
+        </div>
+        <div class="hint" style="margin-top:-6px">Derivado: ≈ <b id="vDaily">—</b> min/día por punto · <b id="vTot">—</b> min/día en planta</div>
+      </div>
+      <!-- summary -->
+      <div class="card">
+        <div class="sumhead">Resumen · las cuatro dimensiones</div>
+        <div class="dims">
+          <div class="dim p"><div class="dt">1 · Valor financiero</div><div class="dv" id="vFin">—</div><div class="du">ahorro anual proyectado</div></div>
+          <div class="dim t"><div class="dt">2 · Calidad y trazabilidad</div><div class="dv" id="vCal">—</div><div class="du">completitud de inspección</div></div>
+          <div class="dim b"><div class="dt">3 · Operación y adopción</div><div class="dv" id="vOps">—</div><div class="du">% de la ruta capturada</div></div>
+          <div class="dim a"><div class="dt">4 · Conocimiento institucional</div><div class="dv" id="vKno">—</div><div class="du">horas/año en la biblioteca</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FULL DIMENSIONS -->
+  <section>
+    <div class="sec-head">
+      <div class="eyebrow">Cómo esto mueve el retorno</div>
+      <h2>Las cuatro dimensiones responden a la captura</h2>
+      <p class="lead">Cada dimensión tiene un número que sube o baja según lo que pongas arriba, con la fórmula de cómo se calcula.</p>
+    </div>
+    <div class="grid g2">
+
+      <div class="card cat p">
+        <h3>1 · Valor financiero</h3>
+        <div class="big" id="bFin">—</div>
+        <div class="biglab">ahorro anual proyectado · basado en el downtime de PANASA</div>
+        <div class="metric"><div class="mname">Ahorro por mantenimiento preventivo/predictivo</div><div class="mdesc">Más horas capturadas → más anomalías detectadas antes de una parada.</div></div>
+        <div class="metric"><div class="mname">Downtime no planificado evitado</div><div class="mdesc">El costo por hora lo pone el cliente (sección de abajo). El piloto ya detectó la fuga del Secador 27.</div></div>
+      </div>
+
+      <div class="card cat t">
+        <h3>2 · Calidad y trazabilidad del dato</h3>
+        <div class="big" id="bCal">—</div>
+        <div class="biglab">completitud de inspección · rutas capturadas ÷ 57 programadas</div>
+        <div class="note">Rutas efectivamente capturadas ÷ 57 rutas programadas de PANASA. Piloto real: 15 de 57 = 26%.</div>
+        <div class="metric"><div class="mname">Tasa de completitud de inspección</div><div class="mdesc">Rutas capturadas (<span id="bRoutes">15</span>) de 57 programadas.</div></div>
+        <div class="metric"><div class="mname">Trazabilidad del conocimiento</div><div class="mdesc">Cada grabación se transcribe y se vincula al equipo/punto: 100% de lo capturado queda consultable.</div></div>
+      </div>
+
+      <div class="card cat b">
+        <h3>3 · Operación y adopción</h3>
+        <div class="big" id="bOps">—</div>
+        <div class="biglab">% de cada ruta (3 h) que queda capturada</div>
+        <div class="metric"><div class="mname">Tasa de adopción del operario</div><div class="mdesc">Micrófono encendido durante el recorrido. Meta 60%+ al día 30.</div></div>
+        <div class="metric"><div class="mname">Reducción del tiempo de captura</div><div class="mdesc">30–50% menos tiempo vs. inspección en papel.</div></div>
+      </div>
+
+      <div class="card cat a">
+        <h3>4 · Conocimiento institucional</h3>
+        <div class="big" id="bKno">—</div>
+        <div class="biglab">horas/año en la biblioteca de conocimiento</div>
+        <div class="chips">
+          <div class="chip"><b id="cMinMo">—</b>minutos/mes</div>
+          <div class="chip"><b id="cHMo">—</b>horas/mes</div>
+          <div class="chip"><b id="cMinYr">—</b>minutos/año</div>
+          <div class="chip"><b id="cHYr">—</b>horas/año</div>
+        </div>
+        <div class="metric"><div class="mname">Activos de conocimiento generados</div><div class="mdesc">Retiene el know-how de operarios que se jubilan. Piloto: 69 grabaciones · 7.95 h.</div></div>
+        <div class="metric"><div class="mname">Cobertura de equipos críticos</div><div class="mdesc">Documentados con contexto. Piloto: 57 rutas modeladas.</div></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CLIENT DATA (last) -->
+  <section>
+    <div class="sec-head">
+      <div class="eyebrow">Datos del cliente · Costo de downtime</div>
+      <h2>Cuánto cuesta una hora de parada no planificada</h2>
+      <p class="lead">PANASA nos comparte, para sus <b>10 equipos más críticos</b>, cuánto cuesta una hora de parada no planificada. El valor financiero de arriba usa el <b>promedio</b> de lo que se ingrese; si la tabla está vacía, usa el promedio asumido.</p>
+    </div>
+    <div class="card">
+      <div style="font-weight:700; font-size:13px; margin-bottom:2px;">Top 10 equipos críticos — costo de downtime ($/hora)</div>
+      <div class="eqtable" id="eqtable"></div>
+      <div class="fieldrow">
+        <input type="checkbox" id="useManual" checked style="width:16px; height:16px; accent-color:#12A594;">
+        <label for="useManual">En vez del promedio de los equipos de arriba, usar un promedio de</label>
+        <input class="num" id="assume" type="text" inputmode="numeric" value="10,000" style="width:120px;">
+        <span class="unit">$ / hora por equipo</span>
+      </div>
+      <div class="fieldrow">
+        <label for="hoursYr">Horas de parada no planificada al año (planta)</label>
+        <input class="num" id="hoursYr" type="number" min="0" step="1" value="48" style="width:90px;">
+        <span class="unit">h/año · estimado del cliente</span>
+      </div>
+      <div class="usedbox" id="usedbox">—</div>
+    </div>
+  </section>
+
+  <div class="divider" style="margin-top:38px"></div>
+  <p class="foot" style="margin-top:14px">
+    <b>Modelo correlacionado (anclado a “piloto avance”, corte 8-jul-2026):</b>
+    cada ruta dura ~3 h (180 min); se capturan <i>x</i> min por ruta (piloto ~32, máx 180). Captura mensual = rutas × min/ruta · 22 días laborables/mes · año = mes × 12.
+    <b>Completitud</b> = rutas ÷ 57 · <b>adopción</b> = min capturados/ruta ÷ 180 · <b>biblioteca</b> = horas capturadas/año ·
+    <b>valor financiero</b> = costo de downtime del cliente ($/h) × horas de parada/año × 20% evitable × nivel de captura (captura plena = 57 rutas × 180 min).
+    Los tres primeros están correlacionados: más rutas o más captura por ruta suben el valor financiero. Todos los valores son editables por el cliente.
+  </p>
+
+</div>
+
+<script>
+(function(){
+  var P=document.getElementById('p'), R=document.getElementById('r'), MPR=document.getElementById('mpr');
+  var assume=document.getElementById('assume'), hoursYr=document.getElementById('hoursYr');
+  var useManual=document.getElementById('useManual');
+  var PREVENTABLE=0.20, RUTAS_PROG=57, ROUTE_DUR=180, WORKDAYS=22, TARGET_H=RUTAS_PROG*ROUTE_DUR*12/60;
+
+  var equipos=['Molino 1','Molino 2','Corrugadora BHS','Imprenta IMP-1','AF-P-1 · Corrugadora',
+               'Reductor Garita 2','Reductor Garita Contenedor Puerta Este','Máquina Zontay','Grúa Bomba Pozo #1','Grúa Giratoria Demag 1 Ton (Taller)'];
+  var eqt=document.getElementById('eqtable');
+  equipos.forEach(function(name,i){
+    var row=document.createElement('div'); row.className='eqrow';
+    row.innerHTML='<span class="n">'+(i+1)+'</span>'+
+      '<input class="name" type="text" value="'+name+'">'+
+      '<input class="cost" id="eq'+i+'" type="number" min="0" step="500" placeholder="$/h">';
+    eqt.appendChild(row);
+  });
+
+  function fmt(n){ return Math.round(n).toLocaleString('es-ES'); }
+  function money(v){ if(v>=1000){var k=v/1000; return '$'+(k<10?k.toFixed(1):Math.round(k))+'K';} return '$'+Math.round(v); }
+  function T(id,txt){ document.getElementById(id).textContent=txt; }
+  function H(id,html){ document.getElementById(id).innerHTML=html; }
+
+  function fmtInput(el){
+    var raw=el.value, sel=el.selectionStart;
+    var digitsBefore=raw.slice(0,sel).replace(/\D/g,'').length;
+    var digits=raw.replace(/\D/g,'');
+    var out=digits?parseInt(digits,10).toLocaleString('en-US'):'';
+    el.value=out;
+    var pos=0,seen=0;
+    while(pos<out.length && seen<digitsBefore){ if(/\d/.test(out[pos])) seen++; pos++; }
+    try{ el.setSelectionRange(pos,pos); }catch(e){}
+  }
+  function avgCost(){
+    if(useManual.checked) return {c:parseFloat(assume.value.replace(/,/g,''))||0, manual:true, filled:0};
+    var sum=0,cnt=0;
+    for(var i=0;i<10;i++){ var el=document.getElementById('eq'+i); var v=parseFloat(el&&el.value);
+      if(!isNaN(v)&&v>0){sum+=v;cnt++;} }
+    return {c:cnt>0?sum/cnt:0, manual:false, filled:cnt};
+  }
+
+  function calc(){
+    var p=+P.value, routes=+R.value, mpr=+MPR.value;
+    T('vP',p); T('vR',routes); T('vMpr',mpr+' min');
+
+    var monthMin=routes*mpr, yearMin=monthMin*12;
+    var monthH=monthMin/60, yearH=yearMin/60;
+    var dailyTot=monthMin/WORKDAYS, dailyPP=dailyTot/p;
+    T('vDaily',fmt(dailyPP)); T('vTot',fmt(dailyTot));
+
+    var completitud=routes/RUTAS_PROG*100;
+    var adopcion=Math.min(mpr/ROUTE_DUR*100,100);
+    T('bRoutes',routes);
+
+    var ac=avgCost(), C=ac.c, HY=parseFloat(hoursYr.value)||0;
+    var captureLevel=Math.min(yearH/TARGET_H,1);
+    var avoidedH=HY*PREVENTABLE*captureLevel;
+    var fin=C*avoidedH;
+
+    // summary
+    T('vFin',money(fin)); T('vCal',fmt(completitud)+'%'); T('vOps',fmt(adopcion)+'%'); T('vKno',fmt(yearH)+' h');
+
+    // full cards
+    T('bFin',money(fin));
+    T('bCal',fmt(completitud)+'%');
+    T('bOps',fmt(adopcion)+'%');
+    T('bKno',fmt(yearH)+' h');
+    T('cMinMo',fmt(monthMin)); T('cHMo',fmt(monthH)); T('cMinYr',fmt(yearMin)); T('cHYr',fmt(yearH));
+
+    H('usedbox',
+      (ac.manual ? 'Usando el promedio manual: <b>$'+fmt(C)+'/hora</b>.'
+                 : (ac.filled>0 ? 'Promedio de <b>'+ac.filled+' equipos</b> ingresados: <b>$'+fmt(C)+'/hora</b>.'
+                                : 'Ingresa el costo de al menos un equipo, o marca la casilla para usar un promedio manual.'))+
+      ' Ahorro anual proyectado: <b>'+money(fin)+'</b>.');
+  }
+
+  [P,R,MPR].forEach(function(el){ el.addEventListener('input',function(){ clearP(); calc(); }); });
+  hoursYr.addEventListener('input',calc);
+  assume.addEventListener('input',function(){ fmtInput(assume); calc(); });
+  useManual.addEventListener('change',calc);
+  for(var i=0;i<10;i++){ (function(id){ document.getElementById(id).addEventListener('input',calc); })('eq'+i); }
+
+  function clearP(){ document.querySelectorAll('#presets button').forEach(function(b){ b.classList.remove('active'); }); }
+  document.querySelectorAll('#presets button').forEach(function(btn){
+    btn.addEventListener('click',function(){ P.value=btn.dataset.p; R.value=btn.dataset.r; MPR.value=btn.dataset.mpr; clearP(); btn.classList.add('active'); calc(); });
+  });
+  calc();
+})();
+</script>
+</body>
+</html>
